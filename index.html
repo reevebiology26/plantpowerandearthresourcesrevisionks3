@@ -122,32 +122,46 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* Cloze Paragraph Builder */
+        /* Cloze & Interactive Diagram Hotspots */
         .cloze-blank {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 130px;
-            padding: 2px 10px;
-            margin: 2px 3px;
-            border-radius: 8px;
+            min-width: 120px;
+            padding: 3px 10px;
+            margin: 2px;
+            border-radius: 10px;
             border: 2px dashed #b45309;
             background-color: #fffbeb;
             color: #92400e;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s ease;
             vertical-align: baseline;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
         }
         .cloze-blank:hover {
             background-color: #fef3c7;
             border-color: #92400e;
+            transform: scale(1.03);
         }
         .cloze-blank.filled-correct {
             border: 2px solid #1f6149;
             background-color: #d8ebe2;
             color: #0d2b21;
+            cursor: default;
+            transform: none;
+        }
+        /* Direct on-diagram interactive hotspot boxes */
+        .diagram-hotspot {
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .diagram-hotspot:hover {
+            filter: brightness(1.06);
+        }
+        .diagram-hotspot.filled-correct {
             cursor: default;
         }
         .word-chip {
@@ -296,7 +310,7 @@
                     <i class="ph-bold ph-pen-nib text-lg"></i> 6-Mark Questions
                 </button>
                 <button onclick="switchTab('cloze')" id="nav-cloze" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-3.5 font-bold text-sm whitespace-nowrap text-canopy-800 hover:bg-parchment-200/70">
-                    <i class="ph-bold ph-text-aa text-lg"></i> Cloze Lab
+                    <i class="ph-bold ph-image-square text-lg"></i> Diagram Lab
                 </button>
                 <button onclick="switchTab('sequence')" id="nav-sequence" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-3.5 font-bold text-sm whitespace-nowrap text-canopy-800 hover:bg-parchment-200/70">
                     <i class="ph-bold ph-steps text-lg"></i> Sequence Lab
@@ -432,14 +446,14 @@
             <div id="long-list" class="space-y-8"></div>
         </div>
 
-        <!-- TAB 4: CLOZE PARAGRAPH BUILDER LAB (10 Marks) -->
+        <!-- TAB 4: INTERACTIVE DIAGRAM LAB (10 Marks — Visual SVG Labelling) -->
         <div id="tab-cloze" class="tab-content animate-slide-in">
             <div class="mb-6 border-b border-parchment-300 pb-4 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
                 <div>
                     <h2 class="font-serif text-2xl font-bold text-canopy-900 flex items-center gap-2">
-                        <i class="ph-fill ph-text-aa text-canopy-600"></i> Cloze Paragraph Lab
+                        <i class="ph-fill ph-image-square text-canopy-600"></i> Interactive Diagram Lab
                     </h2>
-                    <p class="text-stone-600 text-sm mt-1">Tap a key term from the word bank, then tap the matching blank in the science paragraph. (2 stages × 5 marks)</p>
+                    <p class="text-stone-600 text-sm mt-1">Tap a label from the word bank below, then tap the matching dashed box <strong>directly on the diagram</strong> to reveal it. (2 diagrams × 5 marks)</p>
                 </div>
                 <div class="font-bold text-canopy-900 bg-parchment-50 border border-parchment-300 px-4 py-2 rounded-xl self-start sm:self-auto">
                     Score: <span id="cloze-score" class="text-canopy-600">0</span> / 10
@@ -449,51 +463,51 @@
             <!-- Stage Switcher -->
             <div class="flex gap-3 mb-6">
                 <button onclick="showClozeStage(0)" id="cloze-tab-0" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm border-2 border-canopy-700 bg-canopy-700 text-white shadow-sm transition-all">
-                    Stage 1: <span id="cloze-tab-label-0">Paragraph 1</span> (5 Marks)
+                    Diagram 1: <span id="cloze-tab-label-0">Diagram 1</span> (5 Marks)
                 </button>
                 <button onclick="showClozeStage(1)" id="cloze-tab-1" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm border-2 border-parchment-300 bg-parchment-50 text-canopy-900 hover:border-ambered-500 transition-all">
-                    Stage 2: <span id="cloze-tab-label-1">Paragraph 2</span> (5 Marks)
+                    Diagram 2: <span id="cloze-tab-label-1">Diagram 2</span> (5 Marks)
                 </button>
             </div>
 
-            <!-- Stage 1 -->
-            <div id="cloze-stage-0" class="bg-parchment-50 p-6 sm:p-8 rounded-2xl shadow-sm border border-parchment-300">
+            <!-- Diagram 1 -->
+            <div id="cloze-stage-0" class="bg-parchment-50 p-5 sm:p-7 rounded-2xl shadow-sm border border-parchment-300">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 id="cloze-heading-0" class="font-serif font-bold text-lg text-canopy-900">Paragraph 1</h3>
-                    <span id="cloze-badge-0" class="text-xs font-bold bg-parchment-100 text-canopy-800 px-3 py-1 rounded-lg border border-parchment-300">0 / 5 Filled</span>
+                    <h3 id="cloze-heading-0" class="font-serif font-bold text-lg text-canopy-900">Diagram 1</h3>
+                    <span id="cloze-badge-0" class="text-xs font-bold bg-parchment-100 text-canopy-800 px-3 py-1 rounded-lg border border-parchment-300">0 / 5 Labelled</span>
                 </div>
 
-                <div id="cloze-body-0" class="bg-white p-5 sm:p-6 rounded-xl border border-parchment-200 text-base sm:text-lg leading-loose text-stone-800 mb-6 shadow-inner"></div>
+                <div id="cloze-body-0" class="bg-white p-2 sm:p-4 rounded-2xl border border-parchment-200 mb-5 shadow-inner overflow-hidden"></div>
 
                 <div class="mb-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Word Bank (Tap a term, then tap a blank):</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Label Bank (Tap a label, then tap the matching dashed box on the diagram):</p>
                     <div id="cloze-bank-0" class="flex flex-wrap gap-2.5"></div>
                 </div>
 
                 <div class="flex justify-end pt-2">
                     <button onclick="showClozeStage(1)" class="bg-canopy-700 hover:bg-canopy-800 text-white font-bold py-2.5 px-5 rounded-xl text-sm transition-colors flex items-center gap-2">
-                        Next Paragraph <i class="ph-bold ph-arrow-right"></i>
+                        Next Diagram <i class="ph-bold ph-arrow-right"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Stage 2 -->
-            <div id="cloze-stage-1" class="hidden bg-parchment-50 p-6 sm:p-8 rounded-2xl shadow-sm border border-parchment-300">
+            <!-- Diagram 2 -->
+            <div id="cloze-stage-1" class="hidden bg-parchment-50 p-5 sm:p-7 rounded-2xl shadow-sm border border-parchment-300">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 id="cloze-heading-1" class="font-serif font-bold text-lg text-canopy-900">Paragraph 2</h3>
-                    <span id="cloze-badge-1" class="text-xs font-bold bg-parchment-100 text-canopy-800 px-3 py-1 rounded-lg border border-parchment-300">0 / 5 Filled</span>
+                    <h3 id="cloze-heading-1" class="font-serif font-bold text-lg text-canopy-900">Diagram 2</h3>
+                    <span id="cloze-badge-1" class="text-xs font-bold bg-parchment-100 text-canopy-800 px-3 py-1 rounded-lg border border-parchment-300">0 / 5 Labelled</span>
                 </div>
 
-                <div id="cloze-body-1" class="bg-white p-5 sm:p-6 rounded-xl border border-parchment-200 text-base sm:text-lg leading-loose text-stone-800 mb-6 shadow-inner"></div>
+                <div id="cloze-body-1" class="bg-white p-2 sm:p-4 rounded-2xl border border-parchment-200 mb-5 shadow-inner overflow-hidden"></div>
 
                 <div class="mb-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Word Bank (Tap a term, then tap a blank):</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Label Bank (Tap a label, then tap the matching dashed box on the diagram):</p>
                     <div id="cloze-bank-1" class="flex flex-wrap gap-2.5"></div>
                 </div>
 
                 <div class="flex justify-start pt-2">
                     <button onclick="showClozeStage(0)" class="bg-parchment-200 hover:bg-parchment-300 text-canopy-900 font-bold py-2.5 px-5 rounded-xl text-sm transition-colors flex items-center gap-2">
-                        <i class="ph-bold ph-arrow-left"></i> Back to Paragraph 1
+                        <i class="ph-bold ph-arrow-left"></i> Back to Diagram 1
                     </button>
                 </div>
             </div>
@@ -658,7 +672,7 @@
                     </div>
                     <div class="bg-white p-5 rounded-2xl border border-parchment-200 shadow-sm">
                         <div class="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-2 mb-2">
-                            <i class="ph-fill ph-text-aa text-canopy-700 text-lg"></i> Cloze Lab
+                            <i class="ph-fill ph-image-square text-canopy-700 text-lg"></i> Diagram Lab
                         </div>
                         <div class="text-3xl font-black text-canopy-900"><span id="dash-cloze">0</span> <span class="text-lg text-stone-400 font-medium">/ 10</span></div>
                     </div>
@@ -772,13 +786,22 @@
                         <span class="font-bold text-canopy-900"><span id="sc-quiz">0</span> <span class="text-stone-400">/ 30</span></span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-stone-600 font-medium">Cloze Lab</span>
+                        <span class="text-stone-600 font-medium">Diagram Lab</span>
                         <span class="font-bold text-canopy-900"><span id="sc-cloze">0</span> <span class="text-stone-400">/ 10</span></span>
                     </div>
                     <div class="flex justify-between border-b border-parchment-200 pb-3">
                         <span class="text-stone-600 font-medium">6-Mark Questions</span>
                         <span class="font-bold text-canopy-900"><span id="sc-long">0</span> <span class="text-stone-400">/ 36</span></span>
                     </div>
+                </div>
+
+                <!-- 6-Mark Reflection Improvement (Single entry) -->
+                <div id="sc-long-imp-box" class="hidden pt-3 border-b border-parchment-200 pb-3">
+                    <div class="flex justify-between items-center text-sm mb-1.5">
+                        <span class="text-ambered-700 font-bold">6-Mark Improvement Goal:</span>
+                        <span class="font-bold text-ambered-700 bg-ambered-50 px-2.5 py-0.5 rounded-md text-xs border border-ambered-300">+<span id="sc-long-bonus">0</span> Bonus</span>
+                    </div>
+                    <p id="sc-long-imp-text" class="text-xs text-stone-700 bg-ambered-50/60 p-2.5 rounded-xl border border-ambered-200 italic"></p>
                 </div>
 
                 <!-- Action Plan Breakdown -->
@@ -1251,35 +1274,172 @@
                 ],
                 cloze: [
                     {
-                        tabLabel: "Photosynthesis & Leaves",
-                        heading: "Paragraph 1: Photosynthesis & Leaf Adaptations",
-                        html: `Green plants make their own food by
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="photosynthesis" onclick="handleBlankClick(this)">[ Blank 1 ]</button>,
-                            an endothermic reaction that converts carbon dioxide and water into glucose and oxygen. Inside the palisade cells, a green pigment called
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="chlorophyll" onclick="handleBlankClick(this)">[ Blank 2 ]</button>
-                            absorbs light energy from the Sun. Carbon dioxide enters the leaf by diffusion through tiny pores on the underside called
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="stomata" onclick="handleBlankClick(this)">[ Blank 3 ]</button>,
-                            while water is transported up from the roots inside hollow
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="xylem" onclick="handleBlankClick(this)">[ Blank 4 ]</button>
-                            vessels. Excess glucose is converted into insoluble
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="starch" onclick="handleBlankClick(this)">[ Blank 5 ]</button>
-                            for storage.`,
-                        bank: ["photosynthesis", "chlorophyll", "stomata", "xylem", "starch"]
+                        tabLabel: "Leaf Cross-Section",
+                        heading: "Diagram 1: Cross-Section of a Leaf (Tap a label, then tap the dashed box on the leaf)",
+                        html: `
+                            <svg viewBox="0 0 760 350" class="w-full h-auto rounded-xl bg-gradient-to-b from-sky-50 to-canopy-50/40">
+                                <!-- Bright Sun & Rays -->
+                                <circle cx="72" cy="44" r="24" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                                <path d="M104 38 L155 58 M102 52 L145 78 M92 64 L125 94" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                                <text x="72" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">SUNLIGHT</text>
+
+                                <!-- Leaf Tissue Stack (x: 165 to 525) -->
+                                <!-- 1. Waxy Cuticle -->
+                                <rect x="165" y="42" width="360" height="16" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                                <!-- Upper Epidermis -->
+                                <rect x="165" y="58" width="360" height="28" fill="#ecfdf5" stroke="#1f6149" stroke-width="1.5"/>
+                                <text x="345" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#184e3b">Transparent Upper Epidermis</text>
+                                <!-- 2. Palisade Mesophyll Cells -->
+                                <g fill="#2d7a5e" stroke="#0d2b21" stroke-width="1.5">
+                                    <rect x="170" y="88" width="33" height="72" rx="6"/><rect x="205" y="88" width="33" height="72" rx="6"/>
+                                    <rect x="240" y="88" width="33" height="72" rx="6"/><rect x="275" y="88" width="33" height="72" rx="6"/>
+                                    <rect x="310" y="88" width="33" height="72" rx="6"/><rect x="345" y="88" width="33" height="72" rx="6"/>
+                                    <rect x="380" y="88" width="33" height="72" rx="6"/><rect x="415" y="88" width="33" height="72" rx="6"/>
+                                    <rect x="450" y="88" width="33" height="72" rx="6"/><rect x="485" y="88" width="35" height="72" rx="6"/>
+                                </g>
+                                <!-- Chloroplasts inside palisade cells -->
+                                <g fill="#bef264">
+                                    <circle cx="186" cy="104" r="4"/><circle cx="186" cy="124" r="4"/><circle cx="186" cy="144" r="4"/>
+                                    <circle cx="256" cy="104" r="4"/><circle cx="256" cy="124" r="4"/><circle cx="256" cy="144" r="4"/>
+                                    <circle cx="326" cy="104" r="4"/><circle cx="326" cy="124" r="4"/><circle cx="326" cy="144" r="4"/>
+                                    <circle cx="431" cy="104" r="4"/><circle cx="431" cy="124" r="4"/><circle cx="431" cy="144" r="4"/>
+                                </g>
+                                <!-- Spongy Mesophyll & Vein (Xylem) -->
+                                <rect x="165" y="162" width="360" height="96" fill="#d8ebe2" stroke="#1f6149" stroke-width="1.5"/>
+                                <circle cx="205" cy="196" r="18" fill="#6ee7b7" stroke="#1f6149" stroke-width="1.5"/>
+                                <circle cx="258" cy="222" r="19" fill="#6ee7b7" stroke="#1f6149" stroke-width="1.5"/>
+                                <circle cx="418" cy="194" r="18" fill="#6ee7b7" stroke="#1f6149" stroke-width="1.5"/>
+                                <circle cx="475" cy="220" r="19" fill="#6ee7b7" stroke="#1f6149" stroke-width="1.5"/>
+                                <text x="450" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#184e3b">Spongy Layer</text>
+                                <!-- Vascular Bundle / Xylem -->
+                                <circle cx="335" cy="210" r="28" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                                <circle cx="327" cy="204" r="8" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                                <circle cx="344" cy="204" r="8" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                                <text x="335" y="229" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">LEAF VEIN</text>
+
+                                <!-- Lower Epidermis + Guard Cells + Stoma -->
+                                <rect x="165" y="258" width="130" height="24" fill="#ecfdf5" stroke="#1f6149" stroke-width="1.5"/>
+                                <rect x="385" y="258" width="140" height="24" fill="#ecfdf5" stroke="#1f6149" stroke-width="1.5"/>
+                                <ellipse cx="312" cy="270" rx="15" ry="11" fill="#1f6149"/>
+                                <ellipse cx="368" cy="270" rx="15" ry="11" fill="#1f6149"/>
+                                <rect x="328" y="260" width="24" height="22" fill="#ffffff"/>
+                                <!-- CO2 arrow entering stoma -->
+                                <path d="M340 315 L340 278" stroke="#0284c7" stroke-width="3"/>
+                                <polygon points="340,274 334,284 346,284" fill="#0284c7"/>
+                                <text x="340" y="332" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">CO₂ diffuses in</text>
+
+                                <!-- Pointer Lines & Direct Interactive SVG Hotspots -->
+                                <!-- Hotspot 1: Waxy cuticle -->
+                                <line x1="525" y1="50" x2="558" y2="50" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="525" cy="50" r="4" fill="#b45309"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="waxy cuticle" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="558" y="32" width="182" height="36" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="649" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Waterproof layer</text>
+                                </g>
+
+                                <!-- Hotspot 2: Palisade mesophyll -->
+                                <line x1="520" y1="124" x2="558" y2="124" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="520" cy="124" r="4" fill="#b45309"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="palisade mesophyll" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="558" y="106" width="182" height="36" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="649" y="129" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Chloroplast layer</text>
+                                </g>
+
+                                <!-- Hotspot 3: Xylem -->
+                                <line x1="363" y1="210" x2="558" y2="210" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 3"/>
+                                <circle cx="363" cy="210" r="4" fill="#b45309"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="xylem" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="558" y="192" width="182" height="36" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="649" y="215" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Water tube</text>
+                                </g>
+
+                                <!-- Hotspot 4: Guard cells -->
+                                <line x1="298" y1="276" x2="210" y2="305" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="298" cy="276" r="4" fill="#b45309"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="guard cells" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="28" y="294" width="182" height="36" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="119" y="317" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Opens/closes pore</text>
+                                </g>
+
+                                <!-- Hotspot 5: Stomata -->
+                                <line x1="354" y1="276" x2="558" y2="305" stroke="#b45309" stroke-width="2.5"/>
+                                <circle cx="354" cy="276" r="4" fill="#b45309"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="stomata" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="558" y="288" width="182" height="36" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="649" y="311" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Tiny gas pore</text>
+                                </g>
+                            </svg>`,
+                        bank: ["waxy cuticle", "palisade mesophyll", "xylem", "guard cells", "stomata"]
                     },
                     {
-                        tabLabel: "Food Chains & Toxins",
-                        heading: "Paragraph 2: Interdependence & Bioaccumulation",
-                        html: `Every food chain begins with a green
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="producer" onclick="handleBlankClick(this)">[ Blank 1 ]</button>
-                            that captures light energy. All species in a habitat rely on one another for survival, a relationship known as
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="interdependence" onclick="handleBlankClick(this)">[ Blank 2 ]</button>.
-                            When farmers spray persistent insecticides, the poison cannot be broken down and builds up inside organisms by
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="bioaccumulation" onclick="handleBlankClick(this)">[ Blank 3 ]</button>.
-                            Because each predator eats many prey organisms, the concentration increases at every higher
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="trophic level" onclick="handleBlankClick(this)">[ Blank 4 ]</button>,
-                            eventually harming or killing the
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="top predator" onclick="handleBlankClick(this)">[ Blank 5 ]</button>.`,
-                        bank: ["producer", "interdependence", "bioaccumulation", "trophic level", "top predator"]
+                        tabLabel: "Woodland Food Web",
+                        heading: "Diagram 2: Woodland Food Web (Tap a role, then tap the matching dashed box)",
+                        html: `
+                            <svg viewBox="0 0 760 360" class="w-full h-auto rounded-xl bg-gradient-to-b from-canopy-50/70 to-ambered-50/40">
+                                <!-- Top Predator Box (Sparrowhawk) -->
+                                <rect x="275" y="14" width="210" height="66" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                                <text x="380" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#78350f">🦅 Sparrowhawk</text>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="top predator" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="292" y="43" width="176" height="30" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="380" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Highest hunter</text>
+                                </g>
+
+                                <!-- Energy Arrows to Top Predator -->
+                                <line x1="210" y1="112" x2="310" y2="82" stroke="#1f6149" stroke-width="2.5"/>
+                                <polygon points="310,82 300,81 304,89" fill="#1f6149"/>
+                                <line x1="550" y1="112" x2="450" y2="82" stroke="#1f6149" stroke-width="2.5"/>
+                                <polygon points="450,82 456,89 460,81" fill="#1f6149"/>
+
+                                <!-- Secondary Consumers Row -->
+                                <rect x="95" y="112" width="215" height="66" rx="14" fill="#d8ebe2" stroke="#1f6149" stroke-width="2"/>
+                                <text x="202" y="133" text-anchor="middle" font-size="14" font-weight="800" fill="#0d2b21">🐦 Blue Tit</text>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="secondary consumer" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="112" y="141" width="180" height="30" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="202" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Eats primary consumer</text>
+                                </g>
+
+                                <rect x="450" y="112" width="215" height="54" rx="14" fill="#d8ebe2" stroke="#1f6149" stroke-width="2"/>
+                                <text x="557" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#0d2b21">🐞 Ladybird (Secondary)</text>
+
+                                <!-- Energy Arrows to Secondary Consumers -->
+                                <line x1="202" y1="206" x2="202" y2="180" stroke="#1f6149" stroke-width="2.5"/>
+                                <polygon points="202,180 197,188 207,188" fill="#1f6149"/>
+                                <line x1="557" y1="206" x2="557" y2="168" stroke="#1f6149" stroke-width="2.5"/>
+                                <polygon points="557,168 552,176 562,176" fill="#1f6149"/>
+                                <line x1="485" y1="206" x2="275" y2="180" stroke="#1f6149" stroke-width="2" stroke-dasharray="5 4"/>
+
+                                <!-- Primary Consumers Row -->
+                                <rect x="95" y="206" width="215" height="66" rx="14" fill="#ecfdf5" stroke="#2d7a5e" stroke-width="2"/>
+                                <text x="202" y="227" text-anchor="middle" font-size="14" font-weight="800" fill="#184e3b">🐛 Caterpillar</text>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="primary consumer" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="112" y="235" width="180" height="30" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="202" y="254" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Herbivore eating oak</text>
+                                </g>
+
+                                <rect x="450" y="206" width="215" height="54" rx="14" fill="#ecfdf5" stroke="#2d7a5e" stroke-width="2"/>
+                                <text x="557" y="238" text-anchor="middle" font-size="14" font-weight="800" fill="#184e3b">🦗 Greenfly (Herbivore)</text>
+
+                                <!-- Sun Energy Source + Oak Tree Producer -->
+                                <circle cx="72" cy="316" r="28" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="sunlight" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="110" y="300" width="132" height="32" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="176" y="320" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Energy source</text>
+                                </g>
+                                <line x1="244" y1="316" x2="276" y2="316" stroke="#d97706" stroke-width="3"/>
+                                <polygon points="278,316 269,311 269,321" fill="#d97706"/>
+
+                                <rect x="280" y="286" width="230" height="64" rx="14" fill="#1f6149"/>
+                                <text x="395" y="307" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">🌳 Oak Tree Leaves</text>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="producer" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="305" y="314" width="180" height="30" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="395" y="333" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Makes own food</text>
+                                </g>
+
+                                <!-- Arrows from Oak Tree to Herbivores -->
+                                <line x1="335" y1="286" x2="245" y2="274" stroke="#1f6149" stroke-width="2.5"/>
+                                <line x1="455" y1="286" x2="535" y2="262" stroke="#1f6149" stroke-width="2.5"/>
+                            </svg>`,
+                        bank: ["producer", "sunlight", "primary consumer", "secondary consumer", "top predator"]
                     }
                 ],
                 sequence: {
@@ -1775,35 +1935,168 @@
                 cloze: [
                     {
                         tabLabel: "The Rock Cycle",
-                        heading: "Paragraph 1: Rock Types & The Rock Cycle",
-                        html: `When molten magma cools slowly beneath the Earth's crust, it forms intrusive
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="igneous" onclick="handleBlankClick(this)">[ Blank 1 ]</button>
-                            rock with large interlocking crystals. Over time, rain and wind break rocks down by
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="weathering" onclick="handleBlankClick(this)">[ Blank 2 ]</button>,
-                            and rivers transport the fragments to the sea. Layers of mud and sand are squeezed and glued together by compaction and
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="cementation" onclick="handleBlankClick(this)">[ Blank 3 ]</button>
-                            to form
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="sedimentary" onclick="handleBlankClick(this)">[ Blank 4 ]</button>
-                            rocks that may contain fossils. If buried deeply under intense heat and pressure without melting, they change into
-                            <button type="button" class="cloze-blank" data-stage="0" data-ans="metamorphic" onclick="handleBlankClick(this)">[ Blank 5 ]</button>
-                            rocks such as marble.`,
-                        bank: ["igneous", "weathering", "cementation", "sedimentary", "metamorphic"]
+                        heading: "Diagram 1: The Rock Cycle (Tap a label, then tap the matching dashed box on the diagram)",
+                        html: `
+                            <svg viewBox="0 0 760 390" class="w-full h-auto rounded-xl bg-gradient-to-b from-sky-100/70 via-ambered-50/40 to-stone-200/70">
+                                <!-- Clouds & Rain for Weathering -->
+                                <path d="M475 42 Q490 22 515 28 Q535 16 555 30 Q575 30 572 48 Q575 62 555 62 L482 62 Q465 60 475 42 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <line x1="495" y1="68" x2="488" y2="86" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                                <line x1="520" y1="68" x2="513" y2="86" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                                <line x1="545" y1="68" x2="538" y2="86" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                                <text x="525" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">RAIN &amp; WEATHERING</text>
+
+                                <!-- Erupting Volcano Illustration (Top Left) -->
+                                <!-- Smoke & Ash Plume -->
+                                <circle cx="155" cy="36" r="20" fill="#94a3b8" opacity="0.85"/>
+                                <circle cx="182" cy="28" r="24" fill="#64748b" opacity="0.85"/>
+                                <circle cx="212" cy="34" r="22" fill="#94a3b8" opacity="0.85"/>
+                                <circle cx="238" cy="24" r="18" fill="#cbd5e1" opacity="0.9"/>
+                                <!-- Lava Fountain -->
+                                <path d="M168 95 Q155 62 142 75 M180 95 Q182 54 195 68 M192 95 Q208 60 220 76" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                                <!-- Volcano Mountain Cone -->
+                                <polygon points="65,215 158,92 202,92 295,215" fill="#57534e" stroke="#292524" stroke-width="2.5"/>
+                                <!-- Glowing Lava Flow down side & Magma Chamber -->
+                                <polygon points="158,92 202,92 222,155 198,142 184,175 168,140 144,158" fill="#f97316"/>
+                                <path d="M162 215 L172 135 L188 135 L198 215 Z" fill="#dc2626"/>
+                                <ellipse cx="180" cy="235" rx="68" ry="24" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+
+                                <!-- Hotspot 1: Magma (inside volcano chamber) -->
+                                <g class="diagram-hotspot" data-stage="0" data-ans="magma" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="108" y="218" width="144" height="32" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 3"/>
+                                    <text x="180" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Molten rock</text>
+                                </g>
+
+                                <!-- Arrow: Lava/Magma cools -> Igneous Rock -->
+                                <path d="M235 128 L312 128" stroke="#b45309" stroke-width="3"/>
+                                <polygon points="316,128 306,122 306,134" fill="#b45309"/>
+                                <text x="275" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Cools &amp; solidifies</text>
+
+                                <!-- Hotspot 2: Igneous rock -->
+                                <rect x="318" y="96" width="166" height="64" rx="14" fill="#78350f"/>
+                                <text x="401" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="#fde68a">Granite / Basalt</text>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="igneous rock" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="330" y="122" width="142" height="30" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="401" y="141" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Cooled rock</text>
+                                </g>
+
+                                <!-- Arrow: River transport to Seabed Sediment -->
+                                <path d="M484 128 L572 128" stroke="#0284c7" stroke-width="3"/>
+                                <polygon points="576,128 566,122 566,134" fill="#0284c7"/>
+                                <text x="530" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">River transport</text>
+
+                                <!-- Seabed Sediment Box -->
+                                <rect x="578" y="96" width="162" height="64" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                                <text x="659" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">🏖️ Sand &amp; Mud</text>
+                                <text x="659" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Layers on seabed</text>
+
+                                <!-- Hotspot 3: Cementation (Arrow down to Sedimentary) -->
+                                <line x1="659" y1="160" x2="659" y2="274" stroke="#1f6149" stroke-width="3"/>
+                                <polygon points="659,278 653,268 665,268" fill="#1f6149"/>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="cementation" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="580" y="200" width="158" height="32" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 3"/>
+                                    <text x="659" y="220" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Glues grains</text>
+                                </g>
+
+                                <!-- Hotspot 4: Sedimentary rock -->
+                                <rect x="568" y="280" width="176" height="66" rx="14" fill="#d97706"/>
+                                <text x="656" y="300" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🐚 Limestone / Sandstone</text>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="sedimentary rock" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="580" y="307" width="152" height="30" rx="8" fill="#fffbeb" stroke="#92400e" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="656" y="326" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Layered rock</text>
+                                </g>
+
+                                <!-- Arrow: Heat & Pressure -> Metamorphic Rock -->
+                                <line x1="568" y1="313" x2="452" y2="313" stroke="#7c2d12" stroke-width="3"/>
+                                <polygon points="448,313 458,307 458,319" fill="#7c2d12"/>
+                                <text x="508" y="302" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">Heat &amp; pressure</text>
+
+                                <!-- Hotspot 5: Metamorphic rock -->
+                                <rect x="266" y="280" width="180" height="66" rx="14" fill="#1f6149"/>
+                                <text x="356" y="300" text-anchor="middle" font-size="12" font-weight="800" fill="#d8ebe2">💎 Marble / Slate</text>
+                                <g class="diagram-hotspot" data-stage="0" data-ans="metamorphic rock" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="280" y="307" width="152" height="30" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="356" y="326" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Changed rock</text>
+                                </g>
+
+                                <!-- Arrow: Melting back to Magma Chamber -->
+                                <path d="M266 313 Q180 313 180 264" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4"/>
+                                <polygon points="180,260 174,270 186,270" fill="#dc2626"/>
+                                <text x="155" y="325" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">Melting</text>
+                            </svg>`,
+                        bank: ["magma", "igneous rock", "cementation", "sedimentary rock", "metamorphic rock"]
                     },
                     {
-                        tabLabel: "Crude Oil & Fractions",
-                        heading: "Paragraph 2: Fractional Distillation of Crude Oil",
-                        html: `Crude oil is a
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="finite" onclick="handleBlankClick(this)">[ Blank 1 ]</button>
-                            fossil fuel made of a mixture of compounds called
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="hydrocarbons" onclick="handleBlankClick(this)">[ Blank 2 ]</button>,
-                            which contain hydrogen and carbon atoms only. In an oil refinery, crude oil is heated and separated by
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="fractional distillation" onclick="handleBlankClick(this)">[ Blank 3 ]</button>
-                            because different molecules have different
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="boiling points" onclick="handleBlankClick(this)">[ Blank 4 ]</button>.
-                            Long-chain fractions like bitumen have a very high
-                            <button type="button" class="cloze-blank" data-stage="1" data-ans="viscosity" onclick="handleBlankClick(this)">[ Blank 5 ]</button>,
-                            meaning they are thick, sticky liquids used to surface roads.`,
-                        bank: ["finite", "hydrocarbons", "fractional distillation", "boiling points", "viscosity"]
+                        tabLabel: "Fractional Distillation",
+                        heading: "Diagram 2: Fractional Distillation Column (Tap a fraction/label, then tap the dashed box)",
+                        html: `
+                            <svg viewBox="0 0 760 365" class="w-full h-auto rounded-xl bg-gradient-to-b from-sky-50 to-stone-100">
+                                <defs>
+                                    <linearGradient id="towerGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#38bdf8"/>
+                                        <stop offset="45%" stop-color="#facc15"/>
+                                        <stop offset="100%" stop-color="#dc2626"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Temperature Gradient Scale -->
+                                <rect x="24" y="28" width="24" height="295" rx="10" fill="url(#towerGrad)" stroke="#44403c" stroke-width="1.5"/>
+                                <text x="58" y="44" font-size="12" font-weight="800" fill="#0369a1">COOL (25 °C)</text>
+                                <text x="58" y="316" font-size="12" font-weight="800" fill="#b91c1c">HOT (350 °C)</text>
+
+                                <!-- Furnace Heating Crude Oil (Hotspot 5) -->
+                                <rect x="56" y="218" width="188" height="72" rx="14" fill="#1c1917" stroke="#dc2626" stroke-width="2"/>
+                                <text x="150" y="239" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">🔥 Furnace Heats:</text>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="crude oil" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="74" y="248" width="152" height="32" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+                                    <text x="150" y="268" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Tap: Raw mixture</text>
+                                </g>
+                                <!-- Vapour Pipe into Column -->
+                                <line x1="244" y1="254" x2="292" y2="254" stroke="#dc2626" stroke-width="6"/>
+                                <polygon points="296,254 285,247 285,261" fill="#dc2626"/>
+
+                                <!-- Fractionating Tower Body -->
+                                <rect x="296" y="20" width="165" height="320" rx="26" fill="url(#towerGrad)" fill-opacity="0.32" stroke="#1c1917" stroke-width="3"/>
+                                <!-- Bubble Cap Trays -->
+                                <line x1="310" y1="84" x2="446" y2="84" stroke="#57534e" stroke-width="2.5" stroke-dasharray="8 5"/>
+                                <line x1="310" y1="154" x2="446" y2="154" stroke="#57534e" stroke-width="2.5" stroke-dasharray="8 5"/>
+                                <line x1="310" y1="224" x2="446" y2="224" stroke="#57534e" stroke-width="2.5" stroke-dasharray="8 5"/>
+                                <line x1="310" y1="286" x2="446" y2="286" stroke="#57534e" stroke-width="2.5" stroke-dasharray="8 5"/>
+                                <text x="378" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="#1c1917">Vapours rise</text>
+                                <text x="378" y="199" text-anchor="middle" font-size="13" font-weight="800" fill="#1c1917">&amp; cool down</text>
+
+                                <!-- Outlet 1: Refinery Gases (Top) -->
+                                <line x1="461" y1="52" x2="515" y2="52" stroke="#0284c7" stroke-width="4"/>
+                                <polygon points="518,52 508,46 508,58" fill="#0284c7"/>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="refinery gases" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="520" y="34" width="212" height="36" rx="10" fill="#fffbeb" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="626" y="57" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">Tap: Bottled gas (25 °C)</text>
+                                </g>
+
+                                <!-- Outlet 2: Petrol (Upper) -->
+                                <line x1="461" y1="118" x2="515" y2="118" stroke="#1f6149" stroke-width="4"/>
+                                <polygon points="518,118 508,112 508,124" fill="#1f6149"/>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="petrol" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="520" y="100" width="212" height="36" rx="10" fill="#fffbeb" stroke="#1f6149" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="626" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="#184e3b">Tap: Runny car fuel</text>
+                                </g>
+
+                                <!-- Outlet 3: Kerosene (Middle) -->
+                                <line x1="461" y1="188" x2="515" y2="188" stroke="#d97706" stroke-width="4"/>
+                                <polygon points="518,188 508,182 508,194" fill="#d97706"/>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="kerosene" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="520" y="170" width="212" height="36" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="626" y="193" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">Tap: Aircraft jet fuel</text>
+                                </g>
+
+                                <!-- Outlet 4: Bitumen (Hot Bottom) -->
+                                <line x1="461" y1="312" x2="515" y2="312" stroke="#1c1917" stroke-width="5"/>
+                                <polygon points="518,312 508,306 508,318" fill="#1c1917"/>
+                                <g class="diagram-hotspot" data-stage="1" data-ans="bitumen" onclick="handleSvgHotspotClick(this)">
+                                    <rect x="520" y="294" width="212" height="36" rx="10" fill="#fffbeb" stroke="#1c1917" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <text x="626" y="317" text-anchor="middle" font-size="13" font-weight="800" fill="#1c1917">Tap: Thick road tar (350 °C)</text>
+                                </g>
+                            </svg>`,
+                        bank: ["refinery gases", "petrol", "kerosene", "bitumen", "crude oil"]
                     }
                 ],
                 sequence: {
@@ -2066,7 +2359,7 @@
             state = {
                 match: { q: null, a: null, solved: [], batch: 0, qs: [], as: [], timerInterval: null, roundStart: 0, bestTime: null },
                 quiz: { queue: [], retry: [], current: null, correct: 0, isRetryRound: false, hintsLeft: 5, hintUsedThisQ: false, phoneLeft: 5, phoneUsedThisQ: false, excusePool: [] },
-                long: { scores: {}, current: 0, answers: {}, pendingHonestyScore: null, cluesLeft: 4, clueUsedOn: {}, cluePlaced: {}, clueSelectedWord: null, clueSelectedEl: null },
+                long: { scores: {}, current: 0, answers: {}, pendingHonestyScore: null, cluesLeft: 4, clueUsedOn: {}, cluePlaced: {}, clueSelectedWord: null, clueSelectedEl: null, improvements: {}, improvementClaimed: {} },
                 cloze: {
                     selectedWord: null,
                     selectedEl: null,
@@ -2104,8 +2397,8 @@
             document.getElementById('streak-container').className = "bg-parchment-100 border border-parchment-300 px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-sm transition-all";
             document.getElementById('match-score').innerText = '0';
             document.getElementById('cloze-score').innerText = '0';
-            document.getElementById('cloze-badge-0').innerText = '0 / 5 Filled';
-            document.getElementById('cloze-badge-1').innerText = '0 / 5 Filled';
+            document.getElementById('cloze-badge-0').innerText = '0 / 5 Labelled';
+            document.getElementById('cloze-badge-1').innerText = '0 / 5 Labelled';
             document.getElementById('match-best-badge').classList.add('hidden');
 
             // Reset Action Plan checkboxes & inputs
@@ -2253,7 +2546,9 @@
             const matchScore = state.match ? state.match.solved.length : 0;
             const quizScore = state.quiz ? state.quiz.correct : 0;
             const clozeScore = state.cloze ? (state.cloze.stageScores[0] + state.cloze.stageScores[1]) : 0;
-            const longTotal = state.long ? Object.values(state.long.scores).reduce((a, b) => a + b, 0) : 0;
+            const longBase = state.long ? Object.values(state.long.scores).reduce((a, b) => a + b, 0) : 0;
+            const longImpBonus = state.long && state.long.improvementClaimed ? Object.values(state.long.improvementClaimed).filter(Boolean).length * 2 : 0;
+            const longTotal = longBase + longImpBonus;
             const { bonus } = calculateBonusAndList();
             const total = Math.min(100, matchScore + quizScore + clozeScore + longTotal + bonus);
 
@@ -2624,7 +2919,9 @@
             const lCont = document.getElementById('long-list');
             lCont.innerHTML = '';
 
-            const longTotal = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const longBase = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const longImpBonus = Object.values(state.long.improvementClaimed).filter(Boolean).length * 2;
+            const longTotal = longBase + longImpBonus;
             document.getElementById('long-score-live').innerText = longTotal;
 
             if (state.long.current >= topic.long.length) {
@@ -2642,9 +2939,13 @@
             const i = state.long.current;
             const item = topic.long[i];
             const isMarked = state.long.scores[i] !== undefined;
+            const currentScore = state.long.scores[i];
             const currentAnswer = state.long.answers[i] || '';
             const usedClue = !!state.long.clueUsedOn[i];
             const maxAllowedMarks = usedClue ? 2 : 6;
+            const showImprovementPrompt = isMarked && currentScore <= 4;
+            const impClaimed = !!state.long.improvementClaimed[i];
+            const impText = state.long.improvements[i] || '';
 
             let answerAreaHtml = '';
             if (usedClue) {
@@ -2671,11 +2972,8 @@
 
                 answerAreaHtml = `
                     <div class="bg-ambered-50/80 border-2 border-ambered-400/70 rounded-2xl p-5 mb-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <span class="text-xs font-black uppercase tracking-wider text-ambered-700 flex items-center gap-1.5">
-                                <i class="ph-fill ph-lifebuoy text-base"></i> Scaffold Mode Active (Max Score: 2 Marks)
-                            </span>
-                            <span class="text-xs font-bold text-stone-600">${placed.filter(Boolean).length} / 4 Gaps Filled</span>
+                        <div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-ambered-700 mb-3">
+                            <i class="ph-fill ph-lifebuoy text-base"></i> Scaffolded Help Active (Max Score: 2 / 6 Marks)
                         </div>
                         <div class="bg-white p-4 sm:p-5 rounded-xl border border-parchment-300 text-base leading-loose text-stone-800 mb-4 shadow-inner">
                             ${sentenceHtml}
@@ -2740,6 +3038,23 @@
                             }).join('')}
                         </div>
 
+                        ${showImprovementPrompt ? `
+                            <div class="mb-5 p-4 rounded-2xl bg-ambered-50 border-2 border-ambered-400 animate-slide-in">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider text-ambered-700 flex items-center gap-1.5">
+                                        <i class="ph-fill ph-sparkle text-base"></i> Reflection Bonus (+2 Marks)
+                                    </span>
+                                    ${impClaimed ? '<span class="text-xs font-bold bg-canopy-700 text-white px-2.5 py-0.5 rounded-full">+2 Bonus Added!</span>' : ''}
+                                </div>
+                                <p class="text-xs sm:text-sm text-stone-700 mb-3">You scored <strong>${currentScore} / 6</strong>. Type one specific thing you need to add or improve after reading the model answer to earn <strong>+2 bonus marks</strong>:</p>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="long-imp-in-${i}" value="${escapeHtml(impText)}" oninput="state.long.improvements[${i}] = this.value" placeholder="e.g. I need to mention chlorophyll absorbs light energy..." class="flex-grow p-2.5 border border-parchment-300 rounded-xl text-sm bg-white outline-none focus:border-ambered-600" ${impClaimed ? 'disabled' : ''}>
+                                    ${!impClaimed ? `<button type="button" onclick="claimLongImprovement(${i})" class="bg-ambered-600 hover:bg-ambered-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition-colors shrink-0">Claim +2 Marks</button>` : ''}
+                                </div>
+                                <p id="long-imp-err-${i}" class="hidden text-xs font-bold text-crimson-600 mt-1.5">Please write a short improvement note first (at least 8 characters).</p>
+                            </div>
+                        ` : ''}
+
                         <button onclick="nextLong()" class="w-full bg-canopy-700 hover:bg-canopy-800 text-white font-bold py-3.5 rounded-xl transition-colors flex justify-center items-center gap-2 shadow-sm">
                             ${i === 5 ? 'Finish Extended Response' : 'Next 6-Mark Question'} <i class="ph-bold ph-arrow-right"></i>
                         </button>
@@ -2750,16 +3065,16 @@
         }
 
         function revealLong(i) {
-            const ta = document.getElementById(`long-in-${i}`);
-            if (ta) ta.disabled = true;
-            document.getElementById(`btn-reveal-${i}`).classList.add('hidden');
-            document.getElementById(`long-fb-${i}`).classList.remove('hidden');
+            const textIn = document.getElementById(`long-in-${i}`);
+            if (textIn) textIn.disabled = true;
+            const revBtn = document.getElementById(`btn-reveal-${i}`);
+            if (revBtn) revBtn.classList.add('hidden');
+            const fbBox = document.getElementById(`long-fb-${i}`);
+            if (fbBox) fbBox.classList.remove('hidden');
         }
 
         function handleLongScoreClick(qId, score) {
-            const maxAllowed = state.long.clueUsedOn[qId] ? 2 : 6;
-            if (score > maxAllowed) return;
-            if (score >= 5) {
+            if (score >= 5 && !state.long.clueUsedOn[qId]) {
                 state.long.pendingHonestyScore = score;
                 document.getElementById('honesty-modal-score').innerText = `${score} / 6`;
                 document.getElementById('honesty-modal-btn-score').innerText = score;
@@ -2770,29 +3085,42 @@
         }
 
         function rereadFromHonestyModal() {
-            const qId = state.long.current;
-            state.long.pendingHonestyScore = null;
             closeModals();
-            const textarea = document.getElementById(`long-in-${qId}`);
-            if (textarea) {
-                textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                textarea.classList.add('ring-4', 'ring-ambered-400');
-                setTimeout(() => textarea.classList.remove('ring-4', 'ring-ambered-400'), 1800);
+            const qId = state.long.current;
+            const textArea = document.getElementById(`long-in-${qId}`);
+            if (textArea) {
+                textArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                textArea.classList.add('ring-4', 'ring-ambered-400', 'border-ambered-500');
+                setTimeout(() => textArea.classList.remove('ring-4', 'ring-ambered-400', 'border-ambered-500'), 2200);
             }
         }
 
         function confirmHonestyModal() {
-            const qId = state.long.current;
             const score = state.long.pendingHonestyScore;
-            state.long.pendingHonestyScore = null;
             closeModals();
             if (score !== null) {
-                applyLongScore(qId, score);
+                applyLongScore(state.long.current, score);
+                state.long.pendingHonestyScore = null;
             }
+        }
+
+        function claimLongImprovement(qId) {
+            const val = (state.long.improvements[qId] || '').trim();
+            if (val.length < 8) {
+                const err = document.getElementById(`long-imp-err-${qId}`);
+                if (err) err.classList.remove('hidden');
+                return;
+            }
+            state.long.improvementClaimed[qId] = true;
+            updateStreak(true, 1);
+            renderLong();
         }
 
         function applyLongScore(qId, score) {
             state.long.scores[qId] = score;
+            if (score > 4) {
+                delete state.long.improvementClaimed[qId];
+            }
             if (score >= 4) {
                 updateStreak(true);
             } else {
@@ -2865,7 +3193,7 @@
 
                 state.cloze.stageScores[stageIdx]++;
                 const totalCloze = state.cloze.stageScores[0] + state.cloze.stageScores[1];
-                document.getElementById(`cloze-badge-${stageIdx}`).innerText = `${state.cloze.stageScores[stageIdx]} / 5 Filled`;
+                document.getElementById(`cloze-badge-${stageIdx}`).innerText = `${state.cloze.stageScores[stageIdx]} / 5 Labelled`;
                 document.getElementById('cloze-score').innerText = totalCloze;
 
                 updateStreak(true);
@@ -2884,21 +3212,77 @@
             }
         }
 
+        function handleSvgHotspotClick(groupEl) {
+            if (groupEl.classList.contains('filled-correct')) return;
+            const stageIdx = parseInt(groupEl.dataset.stage);
+            const rectEl = groupEl.querySelector('rect');
+            const textEl = groupEl.querySelector('text');
+
+            if (!state.cloze.selectedWord || state.cloze.selectedStage !== stageIdx) {
+                if (rectEl) rectEl.setAttribute('stroke', '#dc2626');
+                setTimeout(() => {
+                    if (rectEl && !groupEl.classList.contains('filled-correct')) rectEl.setAttribute('stroke', '#b45309');
+                }, 380);
+                return;
+            }
+
+            const expected = groupEl.dataset.ans;
+            if (state.cloze.selectedWord === expected) {
+                groupEl.classList.add('filled-correct');
+                if (rectEl) {
+                    rectEl.setAttribute('fill', '#d8ebe2');
+                    rectEl.setAttribute('stroke', '#1f6149');
+                    rectEl.removeAttribute('stroke-dasharray');
+                }
+                if (textEl) {
+                    textEl.textContent = `✓ ${expected.toUpperCase()}`;
+                    textEl.setAttribute('fill', '#0d2b21');
+                }
+                state.cloze.selectedEl.classList.remove('selected');
+                state.cloze.selectedEl.classList.add('used');
+
+                state.cloze.stageScores[stageIdx]++;
+                const totalCloze = state.cloze.stageScores[0] + state.cloze.stageScores[1];
+                document.getElementById(`cloze-badge-${stageIdx}`).innerText = `${state.cloze.stageScores[stageIdx]} / 5 Labelled`;
+                document.getElementById('cloze-score').innerText = totalCloze;
+
+                updateStreak(true);
+                clearSelectedWord();
+
+                if (totalCloze === 10) {
+                    playLabSound('fanfare');
+                    triggerCelebrationBurst();
+                }
+            } else {
+                updateStreak(false);
+                if (rectEl) {
+                    rectEl.setAttribute('fill', '#fee2e2');
+                    rectEl.setAttribute('stroke', '#dc2626');
+                }
+                setTimeout(() => {
+                    if (rectEl && !groupEl.classList.contains('filled-correct')) {
+                        rectEl.setAttribute('fill', '#fffbeb');
+                        rectEl.setAttribute('stroke', '#b45309');
+                    }
+                }, 450);
+            }
+        }
+
         // =========================================================================
-        // TAB 4B: SEQUENCE LAB LOGIC (Interactive Timeline Ordering)
+        // TAB 4B: SEQUENCE BUILDER LAB LOGIC
         // =========================================================================
         function resetSequenceLab() {
             const seqData = TOPICS[currentTopicKey].sequence;
             document.getElementById('seq-title').innerHTML = `<i class="ph-fill ph-steps text-ambered-600"></i> ${seqData.title}`;
             document.getElementById('seq-desc').innerText = seqData.desc;
+            document.getElementById('seq-complete-banner').classList.add('hidden');
 
-            state.sequence.pool = seqData.steps
-                .map((text, idx) => ({ text, idx }))
-                .sort(() => Math.random() - 0.5);
             state.sequence.placed = [];
             state.sequence.completed = false;
+            state.sequence.pool = seqData.steps
+                .map((text, idx) => ({ idx, text: text.replace(/^\d+\.\s*/, '') }))
+                .sort(() => Math.random() - 0.5);
 
-            document.getElementById('seq-complete-banner').classList.add('hidden');
             renderSequenceLab();
         }
 
@@ -2910,25 +3294,35 @@
 
             document.getElementById('seq-progress').innerText = state.sequence.placed.length;
 
-            state.sequence.pool.forEach(item => {
-                const cleanText = item.text.replace(/^\d+\.\s*/, '');
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-parchment-200 bg-white hover:border-ambered-500 font-medium text-sm text-canopy-900 shadow-sm transition-all flex items-center justify-between gap-2";
-                btn.innerHTML = `<span>${cleanText}</span><i class="ph-bold ph-plus-circle text-ambered-600 text-lg shrink-0"></i>`;
-                btn.onclick = () => handleSequencePick(item, btn);
-                poolEl.appendChild(btn);
-            });
-
-            if (state.sequence.placed.length === 0) {
-                timelineEl.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-stone-400 text-sm py-12 text-center"><i class="ph-duotone ph-arrows-down-up text-4xl mb-2"></i>Tap Step 1 from the left column to start building the sequence.</div>`;
+            if (state.sequence.pool.length === 0) {
+                poolEl.innerHTML = `
+                    <div class="p-6 rounded-2xl border-2 border-dashed border-canopy-300 bg-canopy-50/60 text-center text-canopy-800 text-sm font-semibold">
+                        <i class="ph-fill ph-check-circle text-3xl text-canopy-600 mb-1 block"></i>
+                        All 6 stages placed in order!
+                    </div>
+                `;
             } else {
-                state.sequence.placed.forEach((step, idx) => {
-                    const row = document.createElement('div');
-                    row.className = "p-3 rounded-xl bg-canopy-50 border border-canopy-300 text-canopy-900 text-sm font-semibold flex items-center gap-2.5 animate-slide-in";
-                    row.innerHTML = `<span class="w-6 h-6 rounded-full bg-canopy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span><span>${step.text.replace(/^\d+\.\s*/, '')}</span>`;
-                    timelineEl.appendChild(row);
+                state.sequence.pool.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "w-full text-left p-3.5 rounded-xl bg-white hover:bg-ambered-50 border-2 border-parchment-300 hover:border-ambered-500 text-stone-800 font-medium text-sm shadow-sm transition-all flex items-start gap-2.5";
+                    btn.innerHTML = `<i class="ph-bold ph-plus-circle text-ambered-600 text-lg shrink-0 mt-0.5"></i><span>${escapeHtml(item.text)}</span>`;
+                    btn.onclick = () => handleSequencePick(item, btn);
+                    poolEl.appendChild(btn);
                 });
+            }
+
+            for (let step = 0; step < 6; step++) {
+                const placedItem = state.sequence.placed[step];
+                const slot = document.createElement('div');
+                if (placedItem) {
+                    slot.className = "p-3 rounded-xl bg-canopy-50 border-2 border-canopy-500 text-canopy-900 text-sm font-semibold flex items-start gap-2.5 animate-slide-in";
+                    slot.innerHTML = `<span class="w-6 h-6 rounded-full bg-canopy-700 text-white text-xs font-black flex items-center justify-center shrink-0">${step + 1}</span><span>${escapeHtml(placedItem.text)}</span>`;
+                } else {
+                    slot.className = "p-3 rounded-xl border-2 border-dashed border-parchment-300 bg-parchment-50/70 text-stone-400 text-xs font-bold flex items-center gap-2.5";
+                    slot.innerHTML = `<span class="w-6 h-6 rounded-full bg-parchment-200 text-stone-500 text-xs font-black flex items-center justify-center shrink-0">${step + 1}</span><span>Waiting for Step ${step + 1}...</span>`;
+                }
+                timelineEl.appendChild(slot);
             }
         }
 
@@ -3094,7 +3488,9 @@
         // TAB 6: DASHBOARD, TROPHY SHELF, AVATARS & SCORECARD REPORT
         // =========================================================================
         function updateDashboard() {
-            const longTotal = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const longBase = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const longImpBonus = Object.values(state.long.improvementClaimed).filter(Boolean).length * 2;
+            const longTotal = longBase + longImpBonus;
             const clozeTotal = state.cloze.stageScores[0] + state.cloze.stageScores[1];
             const { bonus } = calculateBonusAndList();
             const { total } = getCurrentTotalAndRank();
@@ -3110,7 +3506,7 @@
                 { title: "Keyword Wizard", desc: "18/18 Mix & Match", icon: "ph-arrows-merge", unlocked: state.match.solved.length === 18 },
                 { title: "Sharp Shooter", desc: "Reach a 10+ Streak", icon: "ph-fire", unlocked: state.streak >= 10 },
                 { title: "First-Time Flyer", desc: "24+ Quiz 1st Try", icon: "ph-seal-check", unlocked: state.quiz.correct >= 24 },
-                { title: "Cloze Master", desc: "10/10 Cloze Lab", icon: "ph-text-aa", unlocked: clozeTotal === 10 },
+                { title: "Diagram Master", desc: "10/10 Diagram Lab", icon: "ph-image-square", unlocked: clozeTotal === 10 },
                 { title: "Boss Slayer", desc: "Beat Quiz Boss Q", icon: "ph-crown", unlocked: state.bossDefeated },
                 { title: "Chief Scientist", desc: "80+ Total Marks", icon: "ph-trophy", unlocked: total >= 80 }
             ];
@@ -3180,7 +3576,10 @@
             const matchScore = state.match.solved.length;
             const quizScore = state.quiz.correct;
             const clozeScore = state.cloze.stageScores[0] + state.cloze.stageScores[1];
-            const longTotal = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const longBase = Object.values(state.long.scores).reduce((a, b) => a + b, 0);
+            const claimedIndices = Object.keys(state.long.improvementClaimed).filter(k => state.long.improvementClaimed[k]);
+            const longImpBonus = claimedIndices.length * 2;
+            const longTotal = longBase + longImpBonus;
             const { bonus, html } = calculateBonusAndList();
             const { total, rank } = getCurrentTotalAndRank();
             const percent = Math.round((total / 100) * 100);
@@ -3193,6 +3592,19 @@
             document.getElementById('sc-quiz').innerText = quizScore;
             document.getElementById('sc-cloze').innerText = clozeScore;
             document.getElementById('sc-long').innerText = longTotal;
+
+            // Show at most ONE 6-mark improvement goal on the scorecard
+            const impBox = document.getElementById('sc-long-imp-box');
+            if (claimedIndices.length > 0) {
+                const firstIdx = claimedIndices[0];
+                const singleImpText = state.long.improvements[firstIdx] || '';
+                document.getElementById('sc-long-bonus').innerText = longImpBonus;
+                document.getElementById('sc-long-imp-text').innerText = `Q${parseInt(firstIdx) + 1}: "${singleImpText}"`;
+                impBox.classList.remove('hidden');
+            } else {
+                impBox.classList.add('hidden');
+            }
+
             document.getElementById('sc-bonus').innerText = bonus;
             document.getElementById('sc-action-list').innerHTML = html;
             document.getElementById('sc-total').innerText = total;
